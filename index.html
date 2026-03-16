@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciclo de Treino — 8 Semanas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #111111;
+    --surface2: #181818;
+    --surface3: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #ff6b2b;
+    --accent2: #ffd93d;
+    --success: #39d353;
+    --text: #f0f0f0;
+    --text2: #aaa;
+    --text3: #555;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-body: 'Barlow', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    padding: 48px 24px 32px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(255,107,43,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 8vw, 88px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--accent); }
+
+  .header-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .meta-value {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text2);
+  }
+
+  /* OVERALL PROGRESS */
+  .progress-bar {
+    margin-top: 24px;
+    background: var(--border);
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .progress-text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ACTIONS BAR */
+  .actions-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    color: var(--text2);
+  }
+
+  .btn-reset {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    background: none;
+    border: 1px solid var(--border);
+    padding: 7px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn-reset:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* WEEK CARD */
+  .week-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .week-card.current { border-color: var(--accent); }
+  .week-card.completed { border-color: var(--success); opacity: 0.7; }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    cursor: pointer;
+    gap: 16px;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .week-header:hover { background: var(--surface2); }
+
+  .week-number {
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1;
+    color: var(--text3);
+    min-width: 52px;
+    transition: color 0.2s;
+  }
+
+  .week-card.current .week-number { color: var(--accent); }
+  .week-card.completed .week-number { color: var(--success); }
+
+  .week-info { flex: 1; }
+
+  .week-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .week-subtitle {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 3px;
+  }
+
+  .week-phase {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .phase-foundation { background: rgba(100,180,255,0.12); color: #64b4ff; }
+  .phase-hypertrophy { background: rgba(255,107,43,0.12); color: var(--accent); }
+  .phase-intensification { background: rgba(255,60,60,0.12); color: #ff3c3c; }
+  .phase-peak { background: rgba(255,217,61,0.12); color: var(--accent2); }
+
+  .week-progress-mini {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .mini-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .mini-dot.done { background: var(--success); }
+  .mini-dot.active { background: var(--accent); }
+
+  .chevron {
+    font-size: 16px;
+    color: var(--text3);
+    transition: transform 0.3s;
+    margin-left: 8px;
+  }
+
+  .week-card.open .chevron { transform: rotate(180deg); }
+
+  /* WEEK BODY */
+  .week-body {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .week-card.open .week-body { display: block; }
+
+  /* DAY ROW */
+  .day-row {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-row:last-child { border-bottom: none; }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    cursor: pointer;
+    gap: 12px;
+    transition: background 0.2s;
+    background: var(--surface);
+  }
+
+  .day-header:hover { background: var(--surface2); }
+
+  .day-tag {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1;
+    min-width: 44px;
+    color: var(--text2);
+  }
+
+  .day-info { flex: 1; }
+
+  .day-name {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+
+  .day-muscle {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .day-status {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .day-status.done { color: var(--success); }
+
+  .day-chevron {
+    font-size: 13px;
+    color: var(--text3);
+    transition: transform 0.3s;
+  }
+
+  .day-row.open .day-chevron { transform: rotate(180deg); }
+
+  /* DAY BODY */
+  .day-body {
+    display: none;
+    padding: 0 20px 20px;
+    background: var(--surface2);
+  }
+
+  .day-row.open .day-body { display: block; }
+
+  /* SUPPLEMENT TIMELINE */
+  .supplement-timeline {
+    margin-top: 16px;
+    margin-bottom: 20px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+
+  .supp-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+
+  .supp-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  .supp-timeline::before {
+    content: '';
+    position: absolute;
+    left: 42px;
+    top: 12px;
+    bottom: 12px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .supp-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 6px 0;
+    position: relative;
+  }
+
+  .supp-time {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent2);
+    min-width: 44px;
+    text-align: right;
+  }
+
+  .supp-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    margin-top: 4px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .supp-dot.training { background: var(--accent); width: 10px; height: 10px; margin-top: 3px; }
+
+  .supp-content { flex: 1; }
+
+  .supp-items {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .supp-note {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  /* EXERCISES */
+  .exercises-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .exercise-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .exercise-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .exercise-item:hover { border-color: var(--accent); }
+
+  .exercise-item.checked {
+    opacity: 0.5;
+    background: transparent;
+    border-color: var(--success);
+  }
+
+  .exercise-item.checked .ex-name { text-decoration: line-through; color: var(--text3); }
+
+  .ex-check {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s;
+    color: transparent;
+  }
+
+  .exercise-item.checked .ex-check {
+    background: var(--success);
+    border-color: var(--success);
+    color: var(--bg);
+  }
+
+  .ex-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    min-width: 18px;
+  }
+
+  .ex-info { flex: 1; }
+
+  .ex-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+
+  .ex-sets {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  .ex-tip {
+    font-size: 10px;
+    color: var(--text3);
+    font-style: italic;
+    margin-top: 1px;
+  }
+
+  /* DAY COMPLETE BUTTON */
+  .day-complete-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: 1px dashed var(--border);
+    color: var(--text3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+
+  .day-complete-btn:hover { border-color: var(--success); color: var(--success); }
+  .day-complete-btn.completed {
+    border-color: var(--success);
+    background: rgba(57,211,83,0.05);
+    color: var(--success);
+    border-style: solid;
+  }
+
+  /* EMPTY STATE */
+  .week-completed-banner {
+    background: rgba(57,211,83,0.05);
+    border: 1px solid rgba(57,211,83,0.2);
+    border-radius: 3px;
+    padding: 20px;
+    text-align: center;
+    margin: 16px 20px;
+  }
+
+  .wcb-icon { font-size: 28px; margin-bottom: 8px; }
+
+  .wcb-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--success);
+    letter-spacing: 0.05em;
+  }
+
+  .wcb-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .week-card { animation: fadeIn 0.4s ease both; }
+  .week-card:nth-child(1) { animation-delay: 0.05s; }
+  .week-card:nth-child(2) { animation-delay: 0.1s; }
+  .week-card:nth-child(3) { animation-delay: 0.15s; }
+  .week-card:nth-child(4) { animation-delay: 0.2s; }
+  .week-card:nth-child(5) { animation-delay: 0.25s; }
+  .week-card:nth-child(6) { animation-delay: 0.3s; }
+  .week-card:nth-child(7) { animation-delay: 0.35s; }
+  .week-card:nth-child(8) { animation-delay: 0.4s; }
+
+  /* MODAL CONFIRM */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    display: none;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 32px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .modal h3 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .modal p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .modal-btns { display: flex; gap: 12px; justify-content: center; }
+
+  .btn-confirm, .btn-cancel {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 10px 24px;
+    border-radius: 2px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: all 0.2s;
+  }
+
+  .btn-confirm { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .btn-confirm:hover { opacity: 0.8; }
+  .btn-cancel { background: none; border-color: var(--border); color: var(--text2); }
+  .btn-cancel:hover { border-color: var(--text2); }
+
+  @media (max-width: 600px) {
+    .week-header { padding: 14px 14px; }
+    .day-header { padding: 10px 14px; }
+    .day-body { padding: 0 14px 16px; }
+    .header-meta { gap: 20px; }
+    .week-number { font-size: 28px; min-width: 42px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-tag">▸ Programa Personalizado · Hipertrofia</div>
+    <h1>CICLO DE<br><span>TREINO</span></h1>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Duração</span>
+        <span class="meta-value">8 SEMANAS</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Frequência</span>
+        <span class="meta-value">5×/SEMANA</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Nível</span>
+        <span class="meta-value">INTERMEDIÁRIO</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Horário</span>
+        <span class="meta-value">07:30 – 09:30</span>
+      </div>
+    </div>
+    <div class="progress-bar" style="margin-top:20px">
+      <div class="progress-fill" id="globalProgressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-text">
+      <span id="globalProgressLabel">0 de 40 dias concluídos</span>
+      <span id="globalProgressPct">0%</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="actions-bar">
+    <div class="section-title">SEMANAS</div>
+    <button class="btn-reset" id="btnReset">↺ Resetar Progresso</button>
+  </div>
+  <div id="weekList"></div>
+</main>
+
+<footer>Ciclo reinicia após semana 8 · Progresso salvo localmente</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>RESETAR?</h3>
+    <p>Todo o progresso será perdido e o ciclo será reiniciado do zero. Essa ação não pode ser desfeita.</p>
+    <div class="modal-btns">
+      <button class="btn-confirm" id="btnConfirmReset">Resetar</button>
+      <button class="btn-cancel" id="btnCancelReset">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// PROGRAMA DE TREINO — 8 SEMANAS HIPERTROFIA
+// ═══════════════════════════════════════════
+const SUPP_SCHEDULE = [
+  { time: "07:00", items: "Pré-treino + Creatina (5g)", note: "30 min antes — tomar com água", type: "supp" },
+  { time: "07:15", items: "BCAA (10g)", note: "15 min antes do início", type: "supp" },
+  { time: "07:30", items: "▶ INÍCIO DO TREINO", note: null, type: "training" },
+  { time: "09:30", items: "✓ FIM + Whey Protein (30g)", note: "Tomar imediatamente após o treino", type: "supp" }
+];
+
+const DAYS = ["SEG","TER","QUA","QUI","SEX"];
+const DAY_NAMES = ["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira"];
+
+const PROGRAM = [
+  // ─── SEMANA 1 — FUNDAÇÃO ───────────────────────
+  {
+    week: 1, phase: "foundation", phaseLabel: "Fundação",
+    subtitle: "Adaptação neural · Aprender os movimentos · RPE 6",
+    days: [
+      { focus: "Peito + Tríceps A", muscle: "💪 Peito + Tríceps", exercises: [
+        { name: "Supino Reto com Barra", sets: "3×15", tip: "Controle a descida em 3 segundos" },
+        { name: "Supino Inclinado com Halteres", sets: "3×15", tip: "30-45° de inclinação" },
+        { name: "Crucifixo no Banco Plano", sets: "3×15", tip: "Leve arco no cotovelo" },
+        { name: "Tríceps Pulley (corda)", sets: "3×15", tip: "Separe a corda no fim" },
+        { name: "Tríceps Testa (barra EZ)", sets: "3×15", tip: "Cotovelos fixos" }
+      ]},
+      { focus: "Costas + Bíceps", muscle: "🔙 Costas + Bíceps", exercises: [
+        { name: "Puxada Frontal (pegada larga)", sets: "3×15", tip: "Retrai as escápulas" },
+        { name: "Remada Curvada com Barra", sets: "3×15", tip: "Tronco a ~45°" },
+        { name: "Remada Unilateral com Halter", sets: "3×15 cada", tip: "Gama completa de movimento" },
+        { name: "Rosca Direta com Barra", sets: "3×15", tip: "Cotovelos fixos ao tronco" },
+        { name: "Rosca Martelo com Halteres", sets: "3×15", tip: "Alternado, sem balanço" }
+      ]},
+      { focus: "Pernas — Quad", muscle: "🦵 Quadríceps + Isquiotibiais", exercises: [
+        { name: "Agachamento Livre", sets: "3×15", tip: "Desça até 90°, joelhos sobre pés" },
+        { name: "Leg Press 45°", sets: "3×15", tip: "Pés na largura dos ombros" },
+        { name: "Cadeira Extensora", sets: "3×15", tip: "Pausa 1s no topo" },
+        { name: "Cadeira Flexora", sets: "3×15", tip: "Controle a descida" },
+        { name: "Panturrilha em Pé (Smith)", sets: "4×20", tip: "Amplitude total, pausa embaixo" }
+      ]},
+      { focus: "Ombros + Core", muscle: "🔝 Ombros + Core", exercises: [
+        { name: "Desenvolvimento com Halteres", sets: "3×15", tip: "Não trave o cotovelo no topo" },
+        { name: "Elevação Lateral", sets: "3×15", tip: "Polegares levemente pra baixo" },
+        { name: "Elevação Frontal com Anilha", sets: "3×15", tip: "Até a altura dos ombros" },
+        { name: "Prancha Frontal", sets: "4×45s", tip: "Core rígido, glúteo contraído" },
+        { name: "Abdominal Supra (roda/cabos)", sets: "3×20", tip: "Expire na contração" }
+      ]},
+      { focus: "Peito + Tríceps B", muscle: "💪 Peito (Variação) + Tríceps", exercises: [
+        { name: "Supino Declinado com Halteres", sets: "3×15", tip: "Foco na porção inferior" },
+        { name: "Crossover (cabos)", sets: "3×15", tip: "Cruzar as mãos na frente" },
+        { name: "Flexão de Braço (lastro)", sets: "3×15", tip: "Pausa 1s embaixo" },
+        { name: "Tríceps Banco (dips)", sets: "3×12", tip: "Corpo ereto, foco no tríceps" },
+        { name: "Tríceps Corda no Pulley Alto", sets: "3×15", tip: "Separar a corda ao final" }
+      ]}
+    ]
+  },
+  // ─── SEMANA 2 — FUNDAÇÃO+ ─────────────────────
+  {
+    week: 2, phase: "foundation", phaseLabel: "Fundação",
+    subtitle: "Volume sólido · Aumentar carga levemente · RPE 7",
+    days: [
+      { focus: "Peito + Tríceps A", muscle: "💪 Peito + Tríceps", exercises: [
+        { name: "Supino Reto com Barra", sets: "3×12", tip: "+2,5kg em relação à semana 1" },
+        { name: "Supino Inclinado com Halteres", sets: "3×12", tip: "Aumente os halteres se possível" },
+        { name: "Peck Deck (máquina)", sets: "3×12", tip: "Pausa 1s na contração" },
+        { name: "Tríceps Pulley (barra reta)", sets: "3×12", tip: "Troque a corda pela barra" },
+        { name: "Tríceps Francês com Halteres", sets: "3×12", tip: "Cotovelos bem fechados" }
+      ]},
+      { focus: "Costas + Bíceps", muscle: "🔙 Costas + Bíceps", exercises: [
+        { name: "Barra Fixa (pegada supinada)", sets: "3×Max", tip: "Bata na barra com o peito" },
+        { name: "Remada Curvada com Barra", sets: "3×12", tip: "Carga maior que semana 1" },
+        { name: "Pullover com Halter", sets: "3×12", tip: "Foco no grande dorsal" },
+        { name: "Rosca Direta com Halteres", sets: "3×12", tip: "Alterne os braços" },
+        { name: "Rosca Concentrada", sets: "3×12 cada", tip: "Máxima contração no topo" }
+      ]},
+      { focus: "Pernas — Posterior", muscle: "🦵 Glúteos + Isquiotibiais", exercises: [
+        { name: "Levantamento Terra Romeno", sets: "3×12", tip: "Empurre os quadris para trás" },
+        { name: "Agachamento Búlgaro", sets: "3×12 cada", tip: "Pé traseiro no banco" },
+        { name: "Cadeira Flexora", sets: "3×12", tip: "Amplitude completa" },
+        { name: "Glúteo no Cabo (kickback)", sets: "3×15 cada", tip: "Joelho levemente flexionado" },
+        { name: "Panturrilha Sentado (máquina)", sets: "4×20", tip: "Pausa 2s embaixo" }
+      ]},
+      { focus: "Ombros + Core", muscle: "🔝 Ombros + Core", exercises: [
+        { name: "Desenvolvimento com Barra (Smith)", sets: "3×12", tip: "Barra na frente da cabeça" },
+        { name: "Elevação Lateral com Cabos", sets: "3×12 cada", tip: "Tensão constante nos cabos" },
+        { name: "Remada Alta com Barra", sets: "3×12", tip: "Cotovelos acima dos ombros" },
+        { name: "Prancha Lateral", sets: "3×40s cada", tip: "Quadril alinhado ao corpo" },
+        { name: "Crunch Inverso", sets: "3×20", tip: "Eleve o quadril do banco" }
+      ]},
+      { focus: "Peito + Tríceps B", muscle: "💪 Peito (Variação) + Tríceps", exercises: [
+        { name: "Supino Declinado com Barra", sets: "3×12", tip: "Agarre na largura dos ombros" },
+        { name: "Crucifixo Inclinado", sets: "3×12", tip: "Abre o peito superior" },
+        { name: "Supino no Cabo (crossover alto)", sets: "3×12", tip: "Imita o movimento do supino" },
+        { name: "Tríceps Dips (paralelas)", sets: "3×Max", tip: "Adicione carga se possível" },
+        { name: "Tríceps Coice com Halter", sets: "3×12 cada", tip: "Cotovelo fixo ao lado do tronco" }
+      ]}
+    ]
+  },
+  // ─── SEMANA 3 — HIPERTROFIA ───────────────────
+  {
+    week: 3, phase: "hypertrophy", phaseLabel: "Hipertrofia",
+    subtitle: "Volume alto · Tempo sob tensão · RPE 7-8",
+    days: [
+      { focus: "Peito + Tríceps A", muscle: "💪 Peito + Tríceps", exercises: [
+        { name: "Supino Reto com Barra", sets: "4×12", tip: "Cadência 2-0-2" },
+        { name: "Supino Inclinado com Halteres", sets: "4×12", tip: "Carga sólida, sem trapacear" },
+        { name: "Crucifixo no Cabo (polias)", sets: "3×12", tip: "Tensão constante" },
+        { name: "Tríceps Pulley (corda) Drop Set", sets: "3×10+10", tip: "Reduz 20% da carga no drop" },
+        { name: "Tríceps Testa Halteres", sets: "3×12", tip: "Amplitude máxima" }
+      ]},
+      { focus: "Costas + Bíceps", muscle: "🔙 Costas + Bíceps", exercises: [
+        { name: "Puxada Frontal (pegada fechada)", sets: "4×12", tip: "Barra até o queixo" },
+        { name: "Remada Curvada com Halteres", sets: "4×12", tip: "Cotovelos a 45° do tronco" },
+        { name: "Remada Sentado (cabo triangular)", sets: "3×12", tip: "Pausa na contração" },
+        { name: "Rosca Bíceps 21s", sets: "3×21", tip: "7 baixo + 7 alto + 7 completo" },
+        { name: "Rosca Spider Curl", sets: "3×12", tip: "Banco inclinado, controle total" }
+      ]},
+      { focus: "Pernas — Quad", muscle: "🦵 Quadríceps + Glúteos", exercises: [
+        { name: "Agachamento com Halteres (Goblet)", sets: "4×12", tip: "Postura ereta, profundidade total" },
+        { name: "Leg Press 45° pés altos", sets: "4×12", tip: "Enfatiza glúteos e isquiotibiais" },
+        { name: "Cadeira Extensora 1¼ rep", sets: "3×10", tip: "Sobe, volta 1/4, sobe de novo" },
+        { name: "Afundo com Halteres", sets: "3×12 cada", tip: "Passada longa para glúteo" },
+        { name: "Panturrilha em Pé + Sentado", sets: "3×20+15", tip: "Superset sem descanso" }
+      ]},
+      { focus: "Ombros + Core", muscle: "🔝 Ombros + Core", exercises: [
+        { name: "Desenvolvimento Arnold Press", sets: "4×12", tip: "Rotação completa dos pulsos" },
+        { name: "Elevação Lateral (pausa 1s)", sets: "4×12", tip: "Pausa no topo, controle" },
+        { name: "Face Pull no Cabo", sets: "3×15", tip: "Traz para o nível dos ouvidos" },
+        { name: "Prancha + Toque de Ombro", sets: "3×16 toques", tip: "Core estável, sem rotação" },
+        { name: "Abdominal Declive", sets: "3×20", tip: "Mãos atrás da cabeça" }
+      ]},
+      { focus: "Peito + Tríceps B", muscle: "💪 Peito (Variação) + Tríceps", exercises: [
+        { name: "Supino Reto com Halteres", sets: "4×12", tip: "Maior amplitude que com barra" },
+        { name: "Crucifixo Inclinado com Cabos", sets: "3×12", tip: "Tensão no inferior do movimento" },
+        { name: "Supino Máquina Hammer Strength", sets: "3×12 cada", tip: "Unilateral para simetria" },
+        { name: "Mergulho (dips) com carga", sets: "3×10", tip: "Tronco inclinado para peito" },
+        { name: "Tríceps Pulley (barra V)", sets: "3×12", tip: "Cotovelos fixos" }
+      ]}
+    ]
+  },
+  // ─── SEMANA 4 — HIPERTROFIA+ ─────────────────
+  {
+    week: 4, phase: "hypertrophy", phaseLabel: "Hipertrofia",
+    subtitle: "Superset & volume peak · RPE 8",
+    days: [
+      { focus: "Peito + Tríceps A", muscle: "💪 Peito + Tríceps", exercises: [
+        { name: "Supino Inclinado com Barra", sets: "4×10", tip: "Carga desafiadora, forma perfeita" },
+        { name: "Supino Plano com Halteres", sets: "4×10", tip: "Aumento de carga vs semana 3" },
+        { name: "Crossover (cabos baixos)", sets: "3×12", tip: "Ênfase no peito superior" },
+        { name: "Superset: Tríceps Pulley + Tríceps Testa", sets: "3×10+10", tip: "Sem descanso entre os dois" },
+        { name: "Mergulho entre Bancos", sets: "3×15", tip: "Carga no colo se necessário" }
+      ]},
+      { focus: "Costas + Bíceps", muscle: "🔙 Costas + Bíceps", exercises: [
+        { name: "Barra Fixa (pegada larga pronada)", sets: "4×8", tip: "Peso adicional se necessário" },
+        { name: "Remada Unilateral no Cabo", sets: "4×10 cada", tip: "Rotação do tronco mínima" },
+        { name: "Puxada Aberta na Máquina", sets: "3×10", tip: "Pausa 2s na contração" },
+        { name: "Superset: Rosca Bíceps + Rosca Martelo", sets: "3×10+10", tip: "Sem descanso" },
+        { name: "Rosca Inclinada (banco 45°)", sets: "3×10 cada", tip: "Alonga bíceps no início" }
+      ]},
+      { focus: "Pernas — Posterior", muscle: "🦵 Glúteos + Posterior", exercises: [
+        { name: "Levantamento Terra Convencional", sets: "4×10", tip: "Barra rente às pernas" },
+        { name: "Agachamento Sumô com Halter", sets: "4×10", tip: "Pés afastados 60°" },
+        { name: "Leg Curl Deitado", sets: "3×10", tip: "Pausa no topo" },
+        { name: "Stiff com Halteres", sets: "3×12", tip: "Joelhos levemente flexionados" },
+        { name: "Elevação Pélvica (Hip Thrust)", sets: "4×12", tip: "Pausa 2s na extensão máxima" }
+      ]},
+      { focus: "Ombros + Core", muscle: "🔝 Ombros + Core", exercises: [
+        { name: "Desenvolvimento com Barra (frente)", sets: "4×10", tip: "Carga máxima controlada" },
+        { name: "Elevação Lateral Drop Set", sets: "3×10+10+10", tip: "3 quedas de carga seguidas" },
+        { name: "Encolhimento de Ombros", sets: "3×15", tip: "Pausa 2s no topo" },
+        { name: "Rotação Russa com Disco", sets: "3×20", tip: "Pés elevados para mais dificuldade" },
+        { name: "Elevação de Pernas Suspenso", sets: "3×15", tip: "Controle na descida" }
+      ]},
+      { focus: "Peito + Tríceps B", muscle: "💪 Peito (Variação) + Tríceps", exercises: [
+        { name: "Supino Declinado com Barra", sets: "4×10", tip: "Foco no peitoral inferior" },
+        { name: "Peck Deck (máquina) c/ pausa", sets: "3×10", tip: "2s de pausa na contração" },
+        { name: "Push-Up Decline (pés elevados)", sets: "3×15", tip: "Peito toca o chão" },
+        { name: "Tríceps Dips (carga extra)", sets: "4×8", tip: "Adicione carga no cinto" },
+        { name: "Tríceps Francês no Cabo", sets: "3×12", tip: "Segura por trás da cabeça" }
+      ]}
+    ]
+  },
+  // ─── SEMANA 5 — INTENSIFICAÇÃO ────────────────
+  {
+    week: 5, phase: "intensification", phaseLabel: "Intensificação",
+    subtitle: "Força + volume · Cargas máximas controladas · RPE 8-9",
+    days: [
+      { focus: "Peito + Tríceps A", muscle: "💪 Peito + Tríceps", exercises: [
+        { name: "Supino Reto com Barra", sets: "5×8", tip: "PR pessoal nessa semana" },
+        { name: "Supino Inclinado com Barra", sets: "4×8", tip: "Tempo de descanso 3 min" },
+        { name: "Crucifixo com Halteres", sets: "3×10", tip: "Carga moderada, foco na forma" },
+        { name: "Tríceps Pulley carga máxima", sets: "4×8", tip: "Carga pesada, cotovelos fixos" },
+        { name: "Mergulho (dips) c/ carga", sets: "4×8", tip: "Adicionar 10kg+ se possível" }
+      ]},
+      { focus: "Costas + Bíceps", muscle: "🔙 Costas + Bíceps", exercises: [
+        { name: "Remada Curvada com Barra", sets: "5×8", tip: "Barra até o umbigo" },
+        { name: "Barra Fixa c/ peso extra", sets: "4×6", tip: "Cinto de carga" },
+        { name: "Remada Sentado Fechado", sets: "4×8", tip: "Escápulas retraídas no fim" },
+        { name: "Rosca com Barra EZ (pesado)", sets: "4×8", tip: "Assistência mínima do corpo" },
+        { name: "Rosca Scott (máquina)", sets: "3×10", tip: "Máxima contração do bíceps" }
+      ]},
+      { focus: "Pernas — Quad", muscle: "🦵 Quadríceps + Glúteos", exercises: [
+        { name: "Agachamento Livre (pesado)", sets: "5×8", tip: "Cinto e joelheiras se necessário" },
+        { name: "Hack Squat (máquina)", sets: "4×8", tip: "Pés baixos = mais quadríceps" },
+        { name: "Leg Press 45° (carga máxima)", sets: "3×10", tip: "Sem tirar lombar do encosto" },
+        { name: "Afundo Caminhando", sets: "3×12 cada", tip: "Halteres pesados" },
+        { name: "Panturrilha em Pé (1 perna)", sets: "4×15 cada", tip: "Maior amplitude e equilíbrio" }
+      ]},
+      { focus: "Ombros + Core", muscle: "🔝 Ombros + Core", exercises: [
+        { name: "Desenvolvimento com Halteres (pesado)", sets: "5×8", tip: "Controle total na descida" },
+        { name: "Elevação Lateral (pesado)", sets: "4×10", tip: "Leve inclinação à frente" },
+        { name: "Face Pull (foco em rotadores)", sets: "3×15", tip: "Puxar até ouvidos, cotovelos para cima" },
+        { name: "Prancha com Peso Costas", sets: "3×45s", tip: "Parceiro coloca anilha nas costas" },
+        { name: "Abdominal Roda (ab wheel)", sets: "3×12", tip: "Cadência lenta na extensão" }
+      ]},
+      { focus: "Peito + Tríceps B", muscle: "💪 Peito (Variação) + Tríceps", exercises: [
+        { name: "Supino Reto com Halteres (pesado)", sets: "4×8", tip: "Par maior que você normalmente usa" },
+        { name: "Crossover Alto (cabos)", sets: "3×10", tip: "Foco no peitoral inferior" },
+        { name: "Peck Deck pesado", sets: "3×10", tip: "Último set até a falha" },
+        { name: "Tríceps Dips pesado", sets: "4×6", tip: "Carga máxima com boa forma" },
+        { name: "Tríceps Testa c/ Barra EZ (pesado)", sets: "4×8", tip: "Pausa leve no topo" }
+      ]}
+    ]
+  },
+  // ─── SEMANA 6 — INTENSIFICAÇÃO+ ───────────────
+  {
+    week: 6, phase: "intensification", phaseLabel: "Intensificação",
+    subtitle: "Força máxima · Sets pesados · RPE 9",
+    days: [
+      { focus: "Peito + Tríceps A", muscle: "💪 Peito + Tríceps", exercises: [
+        { name: "Supino Reto com Barra", sets: "5×5", tip: "Máximo esforço controlado" },
+        { name: "Supino Inclinado com Halteres", sets: "4×8", tip: "Carga pesada, pausa no peito" },
+        { name: "Crucifixo no Cabo (baixo)", sets: "3×10", tip: "Peito superior em tensão" },
+        { name: "Tríceps Pulley + Tríceps Testa (superset)", sets: "4×8+8", tip: "Transição imediata" },
+        { name: "Flexão com Palmas Fechadas", sets: "3×Max", tip: "Enfatiza o tríceps" }
+      ]},
+      { focus: "Costas + Bíceps", muscle: "🔙 Costas + Bíceps", exercises: [
+        { name: "Levantamento Terra (pesado)", sets: "5×5", tip: "Aquece bem antes" },
+        { name: "Remada Curvada c/ pausa (2s)", sets: "4×8", tip: "Pausa na contração máxima" },
+        { name: "Puxada com Triângulo (cabo)", sets: "3×10", tip: "Cotovelos apontam para baixo" },
+        { name: "Rosca Alternada c/ Supinação", sets: "4×8 cada", tip: "Gire o pulso ao subir" },
+        { name: "Curl de Cabo em Pé", sets: "3×10", tip: "Tensão constante" }
+      ]},
+      { focus: "Pernas — Força", muscle: "🦵 Força de Pernas", exercises: [
+        { name: "Agachamento Livre 5×5", sets: "5×5", tip: "Carga máxima com profundidade" },
+        { name: "Levantamento Terra Romeno (pesado)", sets: "4×8", tip: "Sente o isquiotibial alongar" },
+        { name: "Leg Press 45° c/ pausa 2s", sets: "3×8", tip: "Pausa na posição baixa" },
+        { name: "Bom Dia com Barra (Good Morning)", sets: "3×10", tip: "Fortalece lombar e posterior" },
+        { name: "Panturrilha em Pé (carga máxima)", sets: "5×15", tip: "Maior carga do ciclo" }
+      ]},
+      { focus: "Ombros + Core", muscle: "🔝 Ombros + Core", exercises: [
+        { name: "Desenvolvimento c/ Barra (pesado)", sets: "5×5", tip: "Overhead press pesado" },
+        { name: "Elevação Lateral Parcial (topo)", sets: "3×15", tip: "Só a metade superior do movimento" },
+        { name: "Remada Alta c/ Halteres", sets: "3×10", tip: "Cotovelos acima dos ombros" },
+        { name: "L-Sit (paralelas)", sets: "3×20s", tip: "Core total, isométrico" },
+        { name: "Dragon Flag (banco)", sets: "3×8", tip: "Movimento avançado de core" }
+      ]},
+      { focus: "Peito + Tríceps B", muscle: "💪 Peito (Variação) + Tríceps", exercises: [
+        { name: "Supino Declinado c/ Barra (pesado)", sets: "5×5", tip: "Maior peso no peitoral inferior" },
+        { name: "Supino Plano com Halteres (pesado)", sets: "4×6", tip: "Pausa 1s no peito" },
+        { name: "Crossover Baixo p/ Alto", sets: "3×12", tip: "Rota ascendente dos braços" },
+        { name: "Dips pesado (cinto)", sets: "4×6", tip: "RM de dips aqui" },
+        { name: "Tríceps Corda (drop set agressivo)", sets: "3×8+8+8", tip: "3 quedas de 20%" }
+      ]}
+    ]
+  },
+  // ─── SEMANA 7 — PICO DE VOLUME ────────────────
+  {
+    week: 7, phase: "peak", phaseLabel: "Pico",
+    subtitle: "Volume máximo do ciclo · Sets altos · RPE 8-9",
+    days: [
+      { focus: "Peito + Tríceps A", muscle: "💪 Peito + Tríceps", exercises: [
+        { name: "Supino Reto com Barra", sets: "5×10", tip: "Máximo volume no supino" },
+        { name: "Supino Inclinado c/ Halteres", sets: "5×10", tip: "Carga sólida x alto volume" },
+        { name: "Peck Deck (máquina)", sets: "4×12", tip: "Pausa 2s na contração" },
+        { name: "Tríceps Pulley (corda) — alto volume", sets: "5×12", tip: "Pump máximo" },
+        { name: "Tríceps Francês c/ EZ", sets: "4×10", tip: "Controle na descida" }
+      ]},
+      { focus: "Costas + Bíceps", muscle: "🔙 Costas + Bíceps", exercises: [
+        { name: "Puxada Frontal Larga", sets: "5×10", tip: "Máximo volume nas costas" },
+        { name: "Remada Curvada com Barra", sets: "5×10", tip: "Barra ao umbigo" },
+        { name: "Remada Sentado no Cabo", sets: "4×12", tip: "Pausa na contração" },
+        { name: "Rosca Alternada c/ Halteres", sets: "4×10 cada", tip: "Supinação completa" },
+        { name: "Rosca Concentrada (máquina)", sets: "3×12", tip: "Máxima contração" }
+      ]},
+      { focus: "Pernas — Volume", muscle: "🦵 Pernas (Volume Total)", exercises: [
+        { name: "Agachamento Livre", sets: "5×10", tip: "Carga moderada x volume" },
+        { name: "Leg Press 45° (amplo)", sets: "5×12", tip: "Maior volume do ciclo" },
+        { name: "Cadeira Extensora", sets: "4×12", tip: "Pausa 1s no topo" },
+        { name: "Cadeira Flexora", sets: "4×12", tip: "Controle total" },
+        { name: "Panturrilha (alternado: em pé+sentado)", sets: "5×20", tip: "Superset gastroc+sóleo" }
+      ]},
+      { focus: "Ombros + Core", muscle: "🔝 Ombros + Core", exercises: [
+        { name: "Desenvolvimento Arnold Press", sets: "5×10", tip: "Maior volume nos ombros" },
+        { name: "Elevação Lateral (cabos)", sets: "5×12", tip: "Tensão constante" },
+        { name: "Face Pull (alto volume)", sets: "4×15", tip: "Rotadores externos" },
+        { name: "Prancha (série longa)", sets: "4×60s", tip: "Melhor tempo do ciclo" },
+        { name: "Crunch c/ rotação", sets: "4×20", tip: "Toca o joelho oposto" }
+      ]},
+      { focus: "Peito + Tríceps B", muscle: "💪 Peito (Variação) + Tríceps", exercises: [
+        { name: "Supino Reto c/ Halteres (volume)", sets: "5×10", tip: "Volume final de peito" },
+        { name: "Crossover Médio (cabos)", sets: "4×12", tip: "Foco na porção média" },
+        { name: "Push-Up c/ Carga (colete/disco)", sets: "4×15", tip: "Funcional e intenso" },
+        { name: "Tríceps Dips (carga)", sets: "4×10", tip: "Volume + carga" },
+        { name: "Tríceps Corda + Tríceps Testa (superset)", sets: "4×10+10", tip: "Pump total no tríceps" }
+      ]}
+    ]
+  },
+  // ─── SEMANA 8 — ENCERRAMENTO DO CICLO ────────
+  {
+    week: 8, phase: "peak", phaseLabel: "Pico",
+    subtitle: "Fechamento do ciclo · Consolidar ganhos · RPE 8",
+    days: [
+      { focus: "Peito + Tríceps A", muscle: "💪 Peito + Tríceps", exercises: [
+        { name: "Supino Reto c/ Barra — Teste de RM", sets: "1×5RM + 3×8", tip: "Veja sua evolução em 8 semanas!" },
+        { name: "Supino Inclinado c/ Halteres", sets: "4×10", tip: "Comparar com semana 1" },
+        { name: "Crucifixo c/ Cabos", sets: "3×12", tip: "Peito em fadiga total" },
+        { name: "Tríceps Pulley (qualquer grip)", sets: "4×12", tip: "O que mais curtiu ao longo do ciclo" },
+        { name: "Mergulho (dips) — Encerramento", sets: "3×Max", tip: "Sem adicionais, forma perfeita" }
+      ]},
+      { focus: "Costas + Bíceps", muscle: "🔙 Costas + Bíceps", exercises: [
+        { name: "Barra Fixa — Teste de Max Reps", sets: "1×Max + 3×6", tip: "Veja sua evolução!" },
+        { name: "Remada Curvada c/ Barra", sets: "4×10", tip: "Consolidar o movimento" },
+        { name: "Remada Unilateral c/ Halter", sets: "3×10 cada", tip: "Atenção à simetria" },
+        { name: "Rosca Direta c/ Barra EZ", sets: "4×10", tip: "Comparar força com sem 1" },
+        { name: "Rosca Martelo c/ Halteres", sets: "3×12", tip: "Fechamento de bíceps" }
+      ]},
+      { focus: "Pernas — Encerramento", muscle: "🦵 Pernas Completo", exercises: [
+        { name: "Agachamento Livre — Teste RM", sets: "1×5RM + 3×8", tip: "Maior agachamento do ciclo!" },
+        { name: "Leg Press 45°", sets: "4×10", tip: "Comparar carga com semana 1" },
+        { name: "Cadeira Extensora + Flexora (superset)", sets: "3×12+12", tip: "Finalizar pernas" },
+        { name: "Afundo c/ Halteres", sets: "3×12 cada", tip: "Equilíbrio e propriocepção" },
+        { name: "Panturrilha em Pé", sets: "4×20", tip: "Finalização" }
+      ]},
+      { focus: "Ombros + Core", muscle: "🔝 Ombros + Core", exercises: [
+        { name: "Desenvolvimento c/ Halteres — Teste", sets: "1×5RM + 3×8", tip: "Veja seus ombros crescerem!" },
+        { name: "Elevação Lateral c/ Halteres", sets: "4×12", tip: "Forma limpa, sem trapacear" },
+        { name: "Face Pull (encerramento)", sets: "3×15", tip: "Saúde do manguito rotador" },
+        { name: "Prancha — Teste de Tempo", sets: "1×Max", tip: "Seu recorde pessoal?" },
+        { name: "Ab Wheel + Crunch (superset)", sets: "3×10+15", tip: "Finalização do core" }
+      ]},
+      { focus: "Peito + Tríceps B", muscle: "💪 Peito (Final) + Tríceps", exercises: [
+        { name: "Supino Declinado c/ Barra", sets: "4×10", tip: "Encerrar ciclo com força" },
+        { name: "Peck Deck — Alta Repetição", sets: "3×20", tip: "Pump final de peito" },
+        { name: "Crossover (livre escolha)", sets: "3×15", tip: "O ângulo que mais curtiu" },
+        { name: "Tríceps Dips — Encerramento", sets: "3×Max", tip: "Comparar com semana 1" },
+        { name: "Tríceps Pulley (corda) — Pump Final", sets: "4×15", tip: "Volume final do ciclo" }
+      ]}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════
+// LOCAL STORAGE
+// ═══════════════════════════════════════════
+const LS_KEY = "workout_progress_v1";
+
+function loadProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(LS_KEY)) || {};
+  } catch { return {}; }
+}
+
+function saveProgress(data) {
+  localStorage.setItem(LS_KEY, JSON.stringify(data));
+}
+
+let progress = loadProgress();
+
+function getDayKey(w, d) { return `w${w}_d${d}`; }
+function getExKey(w, d, e) { return `w${w}_d${d}_e${e}`; }
+
+function isDayDone(w, d) { return !!progress[getDayKey(w, d)]; }
+function isExDone(w, d, e) { return !!progress[getExKey(w, d, e)]; }
+
+function setDayDone(w, d, val) {
+  if (val) progress[getDayKey(w, d)] = true;
+  else delete progress[getDayKey(w, d)];
+  saveProgress(progress);
+}
+
+function setExDone(w, d, e, val) {
+  if (val) progress[getExKey(w, d, e)] = true;
+  else delete progress[getExKey(w, d, e)];
+  saveProgress(progress);
+}
+
+function countDaysDone() {
+  let count = 0;
+  for (let w = 1; w <= 8; w++)
+    for (let d = 0; d < 5; d++)
+      if (isDayDone(w, d)) count++;
+  return count;
+}
+
+function isWeekDone(w) {
+  for (let d = 0; d < 5; d++)
+    if (!isDayDone(w, d)) return false;
+  return true;
+}
+
+function getCurrentWeek() {
+  for (let w = 1; w <= 8; w++)
+    if (!isWeekDone(w)) return w;
+  return 8;
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function phaseClass(p) {
+  return { foundation: "phase-foundation", hypertrophy: "phase-hypertrophy", intensification: "phase-intensification", peak: "phase-peak" }[p] || "";
+}
+
+function buildSupplementTimeline() {
+  let html = `<div class="supplement-timeline">
+    <div class="supp-title">⏰ Cronograma de Suplementos</div>
+    <div class="supp-timeline">`;
+  for (const s of SUPP_SCHEDULE) {
+    const dotClass = s.type === "training" ? "supp-dot training" : "supp-dot";
+    html += `<div class="supp-item">
+      <div class="supp-time">${s.time}</div>
+      <div class="${dotClass}"></div>
+      <div class="supp-content">
+        <div class="supp-items">${s.items}</div>
+        ${s.note ? `<div class="supp-note">${s.note}</div>` : ""}
+      </div>
+    </div>`;
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+function renderAll() {
+  const currentWeek = getCurrentWeek();
+  const totalDone = countDaysDone();
+  const pct = Math.round((totalDone / 40) * 100);
+
+  document.getElementById("globalProgressFill").style.width = pct + "%";
+  document.getElementById("globalProgressLabel").textContent = `${totalDone} de 40 dias concluídos`;
+  document.getElementById("globalProgressPct").textContent = `${pct}%`;
+
+  const container = document.getElementById("weekList");
+  const openWeeks = new Set([...container.querySelectorAll(".week-card.open")].map(el => +el.dataset.week));
+  const openDays = new Set([...container.querySelectorAll(".day-row.open")].map(el => el.dataset.daykey));
+  container.innerHTML = "";
+
+  for (const wk of PROGRAM) {
+    const w = wk.week;
+    const weekDone = isWeekDone(w);
+    const isCurrent = !weekDone && w === currentWeek;
+    const daysDoneCount = wk.days.filter((_, d) => isDayDone(w, d)).length;
+
+    const dotsHtml = wk.days.map((_, d) => {
+      const cls = isDayDone(w, d) ? "done" : (isCurrent && d < daysDoneCount + 1 ? "active" : "");
+      return `<div class="mini-dot ${cls}"></div>`;
+    }).join("");
+
+    let cardClass = "week-card";
+    if (weekDone) cardClass += " completed";
+    else if (isCurrent) cardClass += " current";
+    if (openWeeks.has(w)) cardClass += " open";
+
+    let daysHtml = "";
+    for (let d = 0; d < wk.days.length; d++) {
+      const day = wk.days[d];
+      const dayDone = isDayDone(w, d);
+      const dayKey = getDayKey(w, d);
+      const isDayOpen = openDays.has(dayKey);
+
+      const exListHtml = day.exercises.map((ex, e) => {
+        const checked = isExDone(w, d, e);
+        return `<div class="exercise-item${checked ? " checked" : ""}" data-w="${w}" data-d="${d}" data-e="${e}">
+          <div class="ex-check">${checked ? "✓" : ""}</div>
+          <div class="ex-num">${String(e+1).padStart(2,"0")}</div>
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-sets">${ex.sets}</div>
+            ${ex.tip ? `<div class="ex-tip">${ex.tip}</div>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+
+      const allExDone = day.exercises.every((_, e) => isExDone(w, d, e));
+      const btnLabel = dayDone ? "✓ DIA CONCLUÍDO" : (allExDone ? "✓ MARCAR DIA COMO CONCLUÍDO" : "MARCAR DIA COMO CONCLUÍDO");
+
+      daysHtml += `<div class="day-row${isDayOpen ? " open" : ""}" data-daykey="${dayKey}">
+        <div class="day-header" data-w="${w}" data-d="${d}">
+          <div class="day-tag">${DAYS[d]}</div>
+          <div class="day-info">
+            <div class="day-name">${DAY_NAMES[d]} — ${day.focus}</div>
+            <div class="day-muscle">${day.muscle}</div>
+          </div>
+          <div class="day-status${dayDone ? " done" : ""}">${dayDone ? "✓ FEITO" : `${day.exercises.filter((_,e) => isExDone(w,d,e)).length}/${day.exercises.length}`}</div>
+          <div class="day-chevron">▾</div>
+        </div>
+        <div class="day-body">
+          ${buildSupplementTimeline()}
+          <div class="exercises-title">Exercícios do Dia</div>
+          <div class="exercise-list">${exListHtml}</div>
+          <button class="day-complete-btn${dayDone ? " completed" : ""}" data-w="${w}" data-d="${d}">${btnLabel}</button>
+        </div>
+      </div>`;
+    }
+
+    container.innerHTML += `<div class="${cardClass}" data-week="${w}">
+      <div class="week-header" data-week="${w}">
+        <div class="week-number">${String(w).padStart(2,"0")}</div>
+        <div class="week-info">
+          <div class="week-title">${wk.phaseLabel} — Semana ${w}</div>
+          <div class="week-subtitle">${wk.subtitle}</div>
+        </div>
+        <div class="week-phase ${phaseClass(wk.phase)}">${wk.phaseLabel.toUpperCase()}</div>
+        <div class="week-progress-mini">${dotsHtml}</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="week-body">
+        ${weekDone ? `<div class="week-completed-banner">
+          <div class="wcb-icon">🏆</div>
+          <div class="wcb-title">SEMANA CONCLUÍDA!</div>
+          <div class="wcb-sub">Você completou todos os 5 dias desta semana.</div>
+        </div>` : ""}
+        ${daysHtml}
+      </div>
+    </div>`;
+  }
+
+  attachEvents();
+}
+
+function attachEvents() {
+  // Week toggle
+  document.querySelectorAll(".week-header").forEach(el => {
+    el.addEventListener("click", () => {
+      const card = el.closest(".week-card");
+      card.classList.toggle("open");
+    });
+  });
+
+  // Day toggle
+  document.querySelectorAll(".day-header").forEach(el => {
+    el.addEventListener("click", () => {
+      const row = el.closest(".day-row");
+      row.classList.toggle("open");
+    });
+  });
+
+  // Exercise check
+  document.querySelectorAll(".exercise-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const w = +el.dataset.w, d = +el.dataset.d, e = +el.dataset.e;
+      setExDone(w, d, e, !isExDone(w, d, e));
+      renderAll();
+    });
+  });
+
+  // Day complete button
+  document.querySelectorAll(".day-complete-btn").forEach(el => {
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const w = +el.dataset.w, d = +el.dataset.d;
+      const newVal = !isDayDone(w, d);
+      setDayDone(w, d, newVal);
+      if (newVal) {
+        // Also mark all exercises done
+        const wk = PROGRAM[w-1];
+        wk.days[d].exercises.forEach((_, e) => setExDone(w, d, e, true));
+      }
+      renderAll();
+    });
+  });
+}
+
+// RESET
+document.getElementById("btnReset").addEventListener("click", () => {
+  document.getElementById("modalOverlay").classList.add("active");
+});
+
+document.getElementById("btnConfirmReset").addEventListener("click", () => {
+  progress = {};
+  saveProgress(progress);
+  document.getElementById("modalOverlay").classList.remove("active");
+  renderAll();
+});
+
+document.getElementById("btnCancelReset").addEventListener("click", () => {
+  document.getElementById("modalOverlay").classList.remove("active");
+});
+
+document.getElementById("modalOverlay").addEventListener("click", (e) => {
+  if (e.target === document.getElementById("modalOverlay"))
+    document.getElementById("modalOverlay").classList.remove("active");
+});
+
+// Auto-open current week
+function autoOpenCurrentWeek() {
+  const cw = getCurrentWeek();
+  const card = document.querySelector(`.week-card[data-week="${cw}"]`);
+  if (card) card.classList.add("open");
+}
+
+// INIT
+renderAll();
+autoOpenCurrentWeek();
+</script>
+</body>
+</html>
